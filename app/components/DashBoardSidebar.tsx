@@ -12,6 +12,8 @@ import {
   type LucideIcon,
 } from "lucide-react"
 import { usePathname } from "next/navigation"
+import Image from "next/image"
+import logo from "@/app/images/logo.png"
 
 import {
   Sidebar,
@@ -84,7 +86,15 @@ const DashBoardSidebar = () => {
 
   return (
     <Sidebar>
-      <SidebarHeader />
+      <SidebarHeader className="p-4">
+        <Link
+          href="/"
+          aria-label="HireLoop home"
+          className="inline-flex w-fit items-center rounded-md transition-opacity hover:opacity-80"
+        >
+          <Image src={logo} alt="HireLoop" priority className="h-8 w-auto" />
+        </Link>
+      </SidebarHeader>
       <SidebarContent>
         <SidebarGroup />
         <SidebarGroup />

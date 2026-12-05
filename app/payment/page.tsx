@@ -1,4 +1,4 @@
-"use client"
+// "use client"
 
 import Link from "next/link"
 import {
@@ -6,21 +6,24 @@ import {
   ArrowRight,
   Check,
   CreditCard,
-  Sparkles,
+  Wallet,
 } from "lucide-react"
 
 import { Navbar } from "@/components/navbar"
 import { Button } from "@/components/ui/button"
-import { toast } from "@/components/ui/toast"
 
-export default function PaymentPage() {
-  function handlePayment() {
-    // TODO: Create a Stripe Checkout session and redirect to its URL.
-    toast.add({
-      title: "Checkout is coming soon",
-      description: "Stripe payments haven't been connected yet.",
-      type: "info",
-    })
+
+export default async function PaymentPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ canceled?: string }>
+}) {
+  const { canceled } = await searchParams
+
+  if (canceled) {
+    console.log(
+      "Order canceled -- continue to shop around and check out when you're ready."
+    )
   }
 
   return (
@@ -41,11 +44,11 @@ export default function PaymentPage() {
           className="mt-6 overflow-hidden rounded-2xl border border-white/10 bg-[#141416]"
         >
           <div className="border-b border-white/5 bg-linear-to-br from-violet-500/10 to-transparent p-6 sm:p-8">
-            <div className="flex size-12 items-center justify-center rounded-xl border border-violet-400/20 bg-violet-500/10 text-violet-400">
-              <Sparkles aria-hidden="true" className="size-6" />
+            <div className="flex size-12 items-center justify-center rounded-md border border-violet-400/20 bg-violet-500/10 text-violet-400">
+              <Wallet aria-hidden="true" className="size-6" />
             </div>
             <p className="mt-6 text-xs font-semibold tracking-widest text-violet-400 uppercase">
-              HireLoop Premium
+              HireLoop Plus
             </p>
             <h1
               id="payment-heading"
@@ -54,7 +57,7 @@ export default function PaymentPage() {
               Keep your job search going
             </h1>
             <p className="mt-3 text-sm leading-6 text-zinc-400">
-              Your free plan includes 10 applications. Upgrade to Premium to
+              Your free plan includes 2 applications. Upgrade to Premium to
               continue applying for more opportunities.
             </p>
           </div>
@@ -64,7 +67,7 @@ export default function PaymentPage() {
             <dl className="mt-5 space-y-4 text-sm">
               <div className="flex items-center justify-between gap-4">
                 <dt className="text-zinc-500">Plan</dt>
-                <dd className="font-medium text-zinc-200">HireLoop Premium</dd>
+                <dd className="font-medium text-zinc-200">HireLoop Plus</dd>
               </div>
               <div className="flex items-center justify-between gap-4">
                 <dt className="text-zinc-500">Checkout provider</dt>
@@ -72,7 +75,7 @@ export default function PaymentPage() {
               </div>
               <div className="flex items-center justify-between gap-4 border-t border-white/5 pt-4">
                 <dt className="text-zinc-300">Amount</dt>
-                <dd className="font-medium text-zinc-200">To be confirmed</dd>
+                <dd className="font-medium text-zinc-200">$35.00</dd>
               </div>
             </dl>
 
@@ -87,15 +90,19 @@ export default function PaymentPage() {
               </p>
             </div>
 
-            <Button
-              type="button"
-              onClick={handlePayment}
-              className="mt-6 h-12 w-full cursor-pointer gap-2 bg-violet-500 text-sm font-semibold text-white hover:bg-violet-400 focus-visible:ring-violet-400/50"
-            >
-              <CreditCard aria-hidden="true" className="size-4" />
-              Pay Now
-              <ArrowRight aria-hidden="true" className="ml-auto size-4" />
-            </Button>
+            <form action="/api/checkout_sessions" method="POST">
+              <section>
+                <Button
+                  type="submit" role="link"
+
+                  className="mt-6 h-12 w-full cursor-pointer gap-2 bg-violet-500 text-sm font-semibold text-white hover:bg-violet-400 focus-visible:ring-violet-400/50"
+                >
+                  <CreditCard aria-hidden="true" className="size-4" />
+                  Pay Now
+                  <ArrowRight aria-hidden="true" className="ml-auto size-4" />
+                </Button>
+              </section>
+            </form>
           </div>
         </section>
       </main>

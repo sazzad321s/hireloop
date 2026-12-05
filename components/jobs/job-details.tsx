@@ -20,6 +20,7 @@ import { applyToAJob } from "@/lib/actions/applications"
 import { toast } from "@/components/ui/toast"
 import type { JobApplicationInput } from "@/types/application"
 import { getApplicationCount } from "@/lib/api/applications"
+import { getUserPremiumById } from "@/lib/api/users"
 
 function DetailSection({
   title,
@@ -124,10 +125,11 @@ export function JobDetails({
     setIsApplying(true)
 
     try {
+      const premiumResult = await getUserPremiumById(user.id)
       const query = new URLSearchParams({ applicantId: user.id })
       const countResult = await getApplicationCount(query.toString())
 
-      if (countResult.count >= 10) {
+      if (!premiumResult.isPremiumUser && countResult.count >= 2) {
         toast.add({
           title: "Application limit reached",
           description:

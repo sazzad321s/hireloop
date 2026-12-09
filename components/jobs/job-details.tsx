@@ -20,7 +20,7 @@ import { applyToAJob } from "@/lib/actions/applications"
 import { toast } from "@/components/ui/toast"
 import type { JobApplicationInput } from "@/types/application"
 import { getApplicationCount } from "@/lib/api/applications"
-import { getUserPremiumById } from "@/lib/api/users"
+import { getUserPremiumById } from "@/lib/api/user-premium"
 
 function DetailSection({
   title,

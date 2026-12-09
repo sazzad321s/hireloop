@@ -1,11 +1,5 @@
 import { headers } from "next/headers"
 import { auth } from "../auth"
-import { API_BASE_URL } from "./config"
-
-export const getUserPremiumById = async(userId: string) => {
-    const response = await fetch(`${API_BASE_URL}/users/${userId}/premium`)
-    return response.json()
-}
 
 export const getUsers = async () => {
    const users = await auth.api.listUsers({
@@ -18,5 +12,6 @@ export const getUsers = async () => {
     // This endpoint requires session cookies.
     headers: await headers(),
 });
-    return users;
+    // Captured on the server so time-relative UI stays stable between renders.
+    return { ...users, fetchedAt: new Date().toISOString() };
 }

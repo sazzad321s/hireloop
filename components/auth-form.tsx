@@ -10,7 +10,11 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { authClient } from "@/lib/auth-client"
-import { DEFAULT_USER_ROLE, type UserRole } from "@/lib/user-roles"
+import {
+  DEFAULT_USER_ROLE,
+  USER_ROLE_OPTIONS,
+  type UserRole,
+} from "@/lib/user-roles"
 import { cn } from "@/lib/utils"
 
 type AuthMode = "sign-in" | "sign-up"
@@ -37,16 +41,10 @@ const content = {
 const MIN_PASSWORD_LENGTH = 8
 const DEFAULT_ERROR = "Something went wrong. Please try again."
 
-const roleOptions: { value: UserRole; label: string }[] = [
-  {
-    value: "seeker",
-    label: "Job seeker",
-  },
-  {
-    value: "recruiter",
-    label: "Recruiter",
-  },
-]
+// Admin accounts are provisioned by an existing admin, never through sign-up.
+const roleOptions = USER_ROLE_OPTIONS.filter(
+  (option) => option.value !== "admin"
+)
 
 const fieldClassName =
   "h-10 border-white/15 bg-white/5 text-white placeholder:text-white/40 focus-visible:border-violet-400 focus-visible:ring-violet-400/30"

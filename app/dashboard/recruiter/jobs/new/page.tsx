@@ -38,6 +38,7 @@ import {
 } from "@/types/job"
 import { toast } from "@/components/ui/toast"
 import { useRouter } from "next/navigation"
+import { useSession } from "@/lib/auth-client"
 
 const fieldClassName = "h-11"
 
@@ -60,16 +61,18 @@ function SectionHeading({ index, title }: { index: number; title: string }) {
 export default function NewJobPage() {
   const [submitted, setSubmitted] = useState(false)
   const router = useRouter()
-
+     const { data:session } = useSession() // Get the current user session
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
     const formData = new FormData(event.currentTarget)
     const value = (key: string) => String(formData.get(key) ?? "").trim()
 
+ // Get the current user session
     const job: JobFormData = {
       title: value("title"),
       company: value("company"),
+      recruiterId: session?.user?.id ?? "",
       category: value("category") as JobCategory,
       jobType: value("jobType") as JobType,
       remoteAllowed: formData.get("remoteAllowed") === "on",

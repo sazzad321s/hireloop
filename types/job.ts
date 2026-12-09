@@ -47,6 +47,8 @@ export const DEFAULT_JOB_APPLICANTS = 0
 export type JobFormData = {
   title: string
   company: string
+  companyId?: string
+  recruiterId: string
   category: JobCategory
   jobType: JobType
   remoteAllowed: boolean
@@ -66,6 +68,7 @@ export type Job = {
   _id: string
   title: string
   company: string
+  recruiterId: string
   category: string
   jobType: string
   remoteAllowed: boolean

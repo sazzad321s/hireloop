@@ -1,4 +1,8 @@
-import type { ApplicationStatus, JobApplication } from "@/types/application"
+import {
+  APPLICATION_STATUSES,
+  type ApplicationStatus,
+  type JobApplication,
+} from "@/types/application"
 
 export const applicationStatusLabels: Record<ApplicationStatus, string> = {
   applied: "Applied",
@@ -7,6 +11,27 @@ export const applicationStatusLabels: Record<ApplicationStatus, string> = {
   interview: "Interview",
   rejected: "Rejected",
   offered: "Offered",
+}
+
+/**
+ * Select-friendly view of the statuses. Consumed as the Base UI `items` prop so
+ * the trigger and the popup always show the same labels.
+ */
+export const applicationStatusOptions = APPLICATION_STATUSES.map((status) => ({
+  value: status,
+  label: applicationStatusLabels[status],
+}))
+
+/** "Jane van Doe" -> "JD"; falls back to "?" for nameless applicants. */
+export function getApplicantInitials(name: string) {
+  const parts = name.trim().split(/\s+/).filter(Boolean)
+
+  if (parts.length === 0) return "?"
+
+  const first = parts[0].charAt(0)
+  const last = parts.length > 1 ? parts[parts.length - 1].charAt(0) : ""
+
+  return `${first}${last}`.toUpperCase()
 }
 
 export function getApplicationStats(applications: JobApplication[]) {

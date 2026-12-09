@@ -1,6 +1,7 @@
 import Link from "next/link"
 import {
   ChevronRight,
+  ClipboardList,
   EllipsisVertical,
   MapPin,
   Pencil,
@@ -20,8 +21,10 @@ import {
 } from "@/components/ui/table"
 import { getJobs } from "@/lib/api/jobs"
 import { DEFAULT_JOB_STATUS, type Job } from "@/types/job"
+import { formatJobDate } from "@/lib/job-utils"
 import { cn } from "@/lib/utils"
 import { DeleteJobDialog } from "@/app/components/DeleteJobDialouge"
+import { getSession } from "@/lib/core/server"
 
 const FREQUENCY_SUFFIX: Record<string, string> = {
   "per hour": "/ hr",
@@ -44,26 +47,6 @@ const CATEGORY_COLORS: Record<string, string> = {
 
 const DEFAULT_CATEGORY_COLOR = "border-border bg-muted text-muted-foreground"
 
-const dateFormatter = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-  year: "numeric",
-})
-
-function formatDate(value: string) {
-  if (!value) {
-    return "—"
-  }
-
-  // Deadline is stored as "YYYY-MM-DD"; parse it as local time so the day
-  // doesn't shift backwards in negative UTC offsets.
-  const date = /^\d{4}-\d{2}-\d{2}$/.test(value)
-    ? new Date(`${value}T00:00:00`)
-    : new Date(value)
-
-  return Number.isNaN(date.getTime()) ? "—" : dateFormatter.format(date)
-}
-
 function formatCompensation(post: Job) {
   if (post.minSalary == null && post.maxSalary == null) {
     return "—"
@@ -84,7 +67,8 @@ const ManageJobsPage = async () => {
   let loadFailed = false
 
   try {
-    jobPosts = await getJobs()
+    const session = await getSession() // Get the current user session
+    jobPosts = await getJobs(`recruiterId=${session?.user?.id}`)
   } catch (error) {
     console.error("Failed to load job posts:", error)
     loadFailed = true
@@ -192,6 +176,7 @@ const ManageJobsPage = async () => {
                 const categoryColor =
                   CATEGORY_COLORS[post.category] ?? DEFAULT_CATEGORY_COLOR
                 const initial = post.title.trim().charAt(0).toUpperCase() || "?"
+                const applicationsHref = `/dashboard/recruiter/jobs/${post._id}/applications`
                 const status = (post.status ?? DEFAULT_JOB_STATUS).toLowerCase()
                 const isActive = status === "active"
                 const statusLabel = isActive ? "Active" : "Expired"
@@ -239,15 +224,17 @@ const ManageJobsPage = async () => {
                     </TableCell>
 
                     <TableCell className="hidden px-4 py-3 xl:table-cell">
-                      <div className="flex items-center gap-1.5">
-                        <Users className="size-3.5 shrink-0 text-muted-foreground" />
+                      <Link
+                        href={applicationsHref}
+                        className="flex items-center gap-1.5 text-muted-foreground transition-colors hover:text-foreground"
+                        aria-label={`View applications for ${post.title}`}
+                      >
+                        <Users className="size-3.5 shrink-0" />
                         <span className="font-semibold tabular-nums">
                           {post.applicants ?? 0}
                         </span>
-                        <span className="text-muted-foreground">
-                          Candidates
-                        </span>
-                      </div>
+                        <span>Candidates</span>
+                      </Link>
                     </TableCell>
 
                     <TableCell className="px-4 py-3">
@@ -278,11 +265,22 @@ const ManageJobsPage = async () => {
                     </TableCell>
 
                     <TableCell className="hidden px-4 py-3 md:table-cell">
-                      {formatDate(post.deadline)}
+                      {formatJobDate(post.deadline)}
                     </TableCell>
 
                     <TableCell className="px-4 py-3">
                       <div className="flex items-center justify-end gap-1">
+                        <Link
+                          href={applicationsHref}
+                          aria-label={`View applications for ${post.title}`}
+                          className={cn(
+                            buttonVariants({ variant: "outline", size: "sm" }),
+                            "border-border text-muted-foreground hover:text-foreground"
+                          )}
+                        >
+                          <ClipboardList className="size-3.5" />
+                          <span className="hidden sm:inline">Applications</span>
+                        </Link>
                         <button
                           type="button"
                           className={cn(

@@ -22,6 +22,13 @@ export async function getApplications(
   return Array.isArray(data) ? (data as JobApplication[]) : []
 }
 
+/** Every application submitted for one job posting (recruiter review view). */
+export async function getApplicationsByJob(
+  jobId: string
+): Promise<JobApplication[]> {
+  return getApplications(`jobId=${encodeURIComponent(jobId)}`)
+}
+
 export const getApplicationCount = async (
   query = ""
 ): Promise<{ count: number }> => {

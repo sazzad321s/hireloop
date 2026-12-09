@@ -33,3 +33,23 @@ export function isJobExpired(
   )
   return job.status?.toLowerCase() === "expired" || deadline < now
 }
+
+const dateFormatter = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+})
+
+/**
+ * Formats an ISO timestamp or a date-only "YYYY-MM-DD" value. Date-only values
+ * are parsed as local midnight so the day doesn't shift in negative UTC offsets.
+ */
+export function formatJobDate(value?: string) {
+  if (!value) return "—"
+
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(value)
+    ? new Date(`${value}T00:00:00`)
+    : new Date(value)
+
+  return Number.isNaN(date.getTime()) ? "—" : dateFormatter.format(date)
+}

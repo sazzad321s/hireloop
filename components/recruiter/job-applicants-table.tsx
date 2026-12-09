@@ -20,6 +20,7 @@ import {
   getApplicantInitials,
 } from "@/lib/application-utils"
 import type { ApplicationStatus, JobApplication } from "@/types/application"
+import { updateApplicationStatus } from "@/lib/actions/applications"
 
 type JobApplicantsTableProps = {
   applications: JobApplication[]
@@ -51,22 +52,20 @@ export function JobApplicantsTable({ applications }: JobApplicantsTableProps) {
       .sort((a, b) => Date.parse(b.appliedAt) - Date.parse(a.appliedAt))
   }, [applications, query])
 
-  function handleStatusChange(
-    application: JobApplication,
+  async function handleStatusChange(
+    id: string,
     status: ApplicationStatus
   ) {
-    setPendingStatuses((previous) => {
-      const next = { ...previous }
+    const result = await updateApplicationStatus(id, { status })
+    console.log("Updated application status:", result)
 
-      // Drop the override once it matches what the server already has.
-      if (status === application.status) {
-        delete next[application._id]
-      } else {
-        next[application._id] = status
-      }
-
-      return next
-    })
+   if(result.modifiedCount > 0) {
+    setPendingStatuses((previous) => ({
+      ...previous,
+      [id]: status,
+    }))
+   }
+    
 
     // TODO(status-persistence): call the update action here (PATCH the
     // application, then revalidate this route) and drop the "not saved" toast.
@@ -166,7 +165,7 @@ export function JobApplicantsTable({ applications }: JobApplicantsTableProps) {
                       pendingStatuses[application._id] ?? application.status
                     }
                     onChange={(status) =>
-                      handleStatusChange(application, status)
+                      handleStatusChange(application._id, status)
                     }
                   />
                 </TableCell>

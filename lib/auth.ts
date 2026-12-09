@@ -2,6 +2,7 @@ import { betterAuth } from "better-auth"
 import { mongodbAdapter } from "@better-auth/mongo-adapter"
 import { APIError } from "better-auth/api"
 import { MongoClient } from "mongodb"
+import { admin } from "better-auth/plugins"
 
 import { DEFAULT_USER_ROLE, isUserRole, USER_ROLES } from "@/lib/user-roles"
 
@@ -72,4 +73,5 @@ export const auth = betterAuth({
     },
     ...google,
   },
+  plugins: [admin()],
 })

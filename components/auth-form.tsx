@@ -37,18 +37,14 @@ const content = {
 const MIN_PASSWORD_LENGTH = 8
 const DEFAULT_ERROR = "Something went wrong. Please try again."
 
-const roleOptions: { value: UserRole; label: string;}[] = [
+const roleOptions: { value: UserRole; label: string }[] = [
   {
     value: "seeker",
-    label: "Job seeker"
+    label: "Job seeker",
   },
   {
     value: "recruiter",
-    label: "Recruiter"
-  },
-  {
-    value: "admin",
-    label: "Admin"
+    label: "Recruiter",
   },
 ]
 
@@ -240,7 +236,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
                 <legend className="text-sm font-medium text-white/80">
                   I am a…
                 </legend>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 gap-2">
                   {roleOptions.map((option) => {
                     const selected = role === option.value
 
